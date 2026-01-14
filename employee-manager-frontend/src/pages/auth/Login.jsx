@@ -188,7 +188,7 @@ export default function EmployeeLogin() {
             </div>
 
             {/* Actions Row */}
-            <div className="d-flex justify-content-between align-items-center mb-4">
+            <div className="mb-4">
               <div className="form-check">
                 <input
                   className="form-check-input"
@@ -199,13 +199,9 @@ export default function EmployeeLogin() {
                   Remember me
                 </label>
               </div>
-              <button
-                type="button"
-                className="btn btn-link p-0 text-decoration-none small fw-semibold"
-                style={{ color: '#362bda' }}
-              >
-                Forgot password?
-              </button>
+              <p className="text-secondary small mt-2 mb-0">
+                Forgot your password? Please contact your administrator for assistance.
+              </p>
             </div>
 
             {/* Submit Button */}

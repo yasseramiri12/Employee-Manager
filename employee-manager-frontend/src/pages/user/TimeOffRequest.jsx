@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { API_ENDPOINTS } from '../../config/api';
 import { calculateBusinessDays, isWeekend, isHoliday } from '../../config/holidays';
+import ConfirmModal from '../../components/ConfirmModal';
 
-function DayOffRequestList({ onEdit, refresh }) {
+function DayOffRequestList({ onEdit, refresh, onShowModal }) {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -55,7 +56,8 @@ function DayOffRequestList({ onEdit, refresh }) {
   ];
 
   useEffect(() => {
-    const currentUser = 'yasseramiri12';
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const currentUser = user.name || user.username || 'User';
     setUserInfo(currentUser);
 
     const currentTimestamp = '2025-06-13 00:42:05';
@@ -182,14 +184,13 @@ function DayOffRequestList({ onEdit, refresh }) {
               <button
                 className="btn btn-outline-danger btn-sm"
                 onClick={() => {
-                  const errorInfo = {
-                    error: error,
-                    timestamp: errorTimestamp || new Date().toISOString(),
-                    user: userInfo,
-                    component: 'DayOffRequestList'
-                  };
-                  console.error('Error report submitted:', errorInfo);
-                  alert('Error reported to support team');
+                  setModal({
+                    isOpen: true,
+                    type: 'alert',
+                    title: 'Error Reported',
+                    message: 'Error report submitted to support team.',
+                    onConfirm: () => { }
+                  });
                 }}
               >
                 <i className="bi bi-bug me-1"></i>
@@ -357,7 +358,7 @@ function DayOffRequestForm({ request, onSave, onCancel }) {
     end_date: '',
     type: 'vacation',
     status: 'pending',
-    requested_by: 'yasseramiri12'
+    requested_by: JSON.parse(localStorage.getItem('user') || '{}').name || 'User'
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -372,7 +373,7 @@ function DayOffRequestForm({ request, onSave, onCancel }) {
         end_date: request.end_date || '',
         type: request.type || 'vacation',
         status: request.status || 'pending',
-        requested_by: request.requested_by || 'yasseramiri12'
+        requested_by: request.requested_by || JSON.parse(localStorage.getItem('user') || '{}').name || 'User'
       });
     } else {
       // For new requests
@@ -383,7 +384,7 @@ function DayOffRequestForm({ request, onSave, onCancel }) {
         end_date: '',
         type: 'vacation',
         status: 'pending',
-        requested_by: 'yasseramiri12'
+        requested_by: JSON.parse(localStorage.getItem('user') || '{}').name || 'User'
       });
     }
   }, [request]);
@@ -641,7 +642,7 @@ function MainContent({ activeSection, editingRequest, setEditingRequest, handleS
           />
         ) : (
           <>
-            <DayOffRequestList onEdit={setEditingRequest} refresh={refresh} />
+            <DayOffRequestList onEdit={setEditingRequest} refresh={refresh} onShowModal={(modalProps) => setModal({ ...modalProps, isOpen: true })} />
             <div className="text-center mt-4">
               <button
                 onClick={() => setEditingRequest({})}
@@ -674,6 +675,7 @@ export default function DayOffRequestApp() {
   const [editingRequest, setEditingRequest] = useState(null);
   const [refresh, setRefresh] = useState(false);
   const [activeSection, setActiveSection] = useState('day-off-requests');
+  const [modal, setModal] = useState({ isOpen: false, type: 'confirm', title: '', message: '', onConfirm: () => { } });
 
   const handleSave = (formData) => {
     console.log('Submit button clicked, formData:', formData);
@@ -742,7 +744,7 @@ export default function DayOffRequestApp() {
             <div className="text-end">
               <small className="text-muted d-block mb-1">
                 <i className="bi bi-person-circle me-1"></i>
-                yasseramiri12
+                {JSON.parse(localStorage.getItem('user') || '{}').name || 'User'}
               </small>
               <small className="text-muted">
                 <i className="bi bi-clock me-1"></i>
@@ -760,6 +762,18 @@ export default function DayOffRequestApp() {
           />
         </div>
       </div>
+
+      {/* Custom Modal */}
+      <ConfirmModal
+        isOpen={modal.isOpen}
+        onClose={() => setModal({ ...modal, isOpen: false })}
+        onConfirm={modal.onConfirm}
+        title={modal.title}
+        message={modal.message}
+        type={modal.type}
+        confirmText={modal.confirmText}
+        cancelText={modal.cancelText}
+      />
     </div>
   );
 }

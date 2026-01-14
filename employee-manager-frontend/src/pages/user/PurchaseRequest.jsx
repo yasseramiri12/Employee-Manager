@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { API_ENDPOINTS } from '../../config/api';
+import ConfirmModal from '../../components/ConfirmModal';
 
-function PurchaseRequestList({ onEdit, refresh }) {
+function PurchaseRequestList({ onEdit, refresh, onShowModal }) {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -50,7 +51,8 @@ function PurchaseRequestList({ onEdit, refresh }) {
 
   useEffect(() => {
     // Set current user information whenever an error might occur
-    const currentUser = 'yasseramiri12';
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const currentUser = user.name || user.username || 'User';
     setUserInfo(currentUser);
 
     // Set timestamp information
@@ -189,14 +191,13 @@ function PurchaseRequestList({ onEdit, refresh }) {
               <button
                 className="btn btn-outline-danger btn-sm"
                 onClick={() => {
-                  const errorInfo = {
-                    error: error,
-                    timestamp: errorTimestamp || new Date().toISOString(),
-                    user: userInfo,
-                    component: 'PurchaseRequestList'
-                  };
-                  console.error('Error report submitted:', errorInfo);
-                  alert('Error reported to support team');
+                  setModal({
+                    isOpen: true,
+                    type: 'alert',
+                    title: 'Error Reported',
+                    message: 'Error report submitted to support team.',
+                    onConfirm: () => { }
+                  });
                 }}
               >
                 <i className="bi bi-bug me-1"></i>
@@ -344,7 +345,7 @@ function PurchaseRequestForm({ request, onSave, onCancel }) {
     category: '',
     priority: 'medium',
     status: 'pending',
-    requested_by: localStorage.getItem('username') || 'yasseramiri12' // Default to current user
+    requested_by: JSON.parse(localStorage.getItem('user') || '{}').name || 'User'
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -354,7 +355,7 @@ function PurchaseRequestForm({ request, onSave, onCancel }) {
       setForm({
         ...request,
         item_name: request.item_name || request.title || '',
-        requested_by: request.requested_by || localStorage.getItem('username') || 'yasseramiri12'
+        requested_by: request.requested_by || JSON.parse(localStorage.getItem('user') || '{}').name || 'User'
       });
     } else {
       setForm({
@@ -365,7 +366,7 @@ function PurchaseRequestForm({ request, onSave, onCancel }) {
         category: '',
         priority: 'medium',
         status: 'pending',
-        requested_by: localStorage.getItem('username') || 'yasseramiri12'
+        requested_by: JSON.parse(localStorage.getItem('user') || '{}').name || 'User'
       });
     }
   }, [request]);
@@ -631,7 +632,7 @@ function MainContent({ activeSection, editingRequest, setEditingRequest, handleS
           />
         ) : (
           <>
-            <PurchaseRequestList onEdit={setEditingRequest} refresh={refresh} />
+            <PurchaseRequestList onEdit={setEditingRequest} refresh={refresh} onShowModal={(modalProps) => setModal({ ...modalProps, isOpen: true })} />
             <div className="text-center mt-4">
               <button
                 onClick={() => setEditingRequest({})}
@@ -664,13 +665,9 @@ export default function App() {
   const [editingRequest, setEditingRequest] = useState(null);
   const [refresh, setRefresh] = useState(false);
   const [activeSection, setActiveSection] = useState('purchase-requests');
+  const [modal, setModal] = useState({ isOpen: false, type: 'confirm', title: '', message: '', onConfirm: () => { } });
 
-  // Initialize user info in localStorage if not already set
-  useEffect(() => {
-    if (!localStorage.getItem('username')) {
-      localStorage.setItem('username', 'yasseramiri12');
-    }
-  }, []);
+  // User info is already set from login, no need to initialize
 
   const handleSave = (formData) => {
     console.log('Submit button clicked, formData:', formData);
@@ -704,7 +701,7 @@ export default function App() {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'Authorization': `Bearer ${token}`,
-        'X-Username': 'yasseramiri12'
+        'X-Username': JSON.parse(localStorage.getItem('user') || '{}').username || 'user'
       },
       body: JSON.stringify(backendFormData),
     })
@@ -784,7 +781,7 @@ export default function App() {
             <div className="text-end">
               <small className="text-muted d-block mb-1">
                 <i className="bi bi-person-circle me-1"></i>
-                {localStorage.getItem('username') || 'yasseramiri12'}
+                {JSON.parse(localStorage.getItem('user') || '{}').name || 'User'}
               </small>
               <small className="text-muted">
                 <i className="bi bi-clock me-1"></i>
@@ -802,6 +799,18 @@ export default function App() {
           />
         </div>
       </div>
+
+      {/* Custom Modal */}
+      <ConfirmModal
+        isOpen={modal.isOpen}
+        onClose={() => setModal({ ...modal, isOpen: false })}
+        onConfirm={modal.onConfirm}
+        title={modal.title}
+        message={modal.message}
+        type={modal.type}
+        confirmText={modal.confirmText}
+        cancelText={modal.cancelText}
+      />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { API_ENDPOINTS } from '../../config/api';
+import ConfirmModal from '../../components/ConfirmModal';
 
 const MyRequests = () => {
   const [requests, setRequests] = useState([]);
@@ -8,6 +9,7 @@ const MyRequests = () => {
   const [filterType, setFilterType] = useState('all');
   const [notification, setNotification] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [modal, setModal] = useState({ isOpen: false, type: 'confirm', title: '', message: '', onConfirm: () => { } });
 
   // Helper function to show notifications
   const showNotification = (message, type = 'success') => {
@@ -79,71 +81,77 @@ const MyRequests = () => {
   };
 
   const handleDelete = async (id, type) => {
-    if (!window.confirm('Are you sure you want to delete this request?')) return;
+    setModal({
+      isOpen: true,
+      type: 'confirm',
+      title: 'Delete Request',
+      message: 'Are you sure you want to delete this request?',
+      onConfirm: async () => {
+        try {
+          setDeletingId(`${type}-${id}`);
 
-    try {
-      setDeletingId(`${type}-${id}`);
+          const API_BASE_URL =
+            window.location.hostname === 'localhost' ?
+              'http://localhost:8000' :
+              '';
 
-      const API_BASE_URL =
-        window.location.hostname === 'localhost' ?
-          'http://localhost:8000' :
-          '';
+          const endpoint = type === 'day_off'
+            ? `${API_BASE_URL}/api/day-off-requests/${id}`
+            : `${API_BASE_URL}/api/purchase-requests/${id}`;
 
-      const endpoint = type === 'day_off'
-        ? `${API_BASE_URL}/api/day-off-requests/${id}`
-        : `${API_BASE_URL}/api/purchase-requests/${id}`;
+          console.log(`Attempting to delete request at endpoint: ${endpoint}`);
 
-      console.log(`Attempting to delete request at endpoint: ${endpoint}`);
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
-      const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+          const token = localStorage.getItem('authToken');
+          const response = await fetch(endpoint, {
+            method: 'DELETE',
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`,
+              'X-CSRF-TOKEN': csrfToken || '',
+              'X-Requested-With': 'XMLHttpRequest',
+              'X-Debug-Info': JSON.stringify({
+                type: type,
+                id: id,
+                timestamp: new Date().toISOString(),
+                user: JSON.parse(localStorage.getItem('user') || '{}').username || 'user'
+              })
+            },
+            credentials: 'include'
+          });
 
-      const token = localStorage.getItem('authToken');
-      const response = await fetch(endpoint, {
-        method: 'DELETE',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-          'X-CSRF-TOKEN': csrfToken || '',
-          'X-Requested-With': 'XMLHttpRequest',
-          'X-Debug-Info': JSON.stringify({
-            type: type,
-            id: id,
-            timestamp: new Date().toISOString(),
-            user: 'yasseramiri12'
-          })
-        },
-        credentials: 'include'
-      });
+          console.log(`Delete response status: ${response.status}`);
 
-      console.log(`Delete response status: ${response.status}`);
+          const responseText = await response.text();
+          console.log(`Delete response text: ${responseText}`);
 
-      const responseText = await response.text();
-      console.log(`Delete response text: ${responseText}`);
+          let responseData;
+          try {
+            responseData = responseText ? JSON.parse(responseText) : {};
+          } catch (e) {
+            console.warn('Response is not valid JSON:', responseText);
+            responseData = { message: 'Request processed but server returned non-JSON response' };
+          }
 
-      let responseData;
-      try {
-        responseData = responseText ? JSON.parse(responseText) : {};
-      } catch (e) {
-        console.warn('Response is not valid JSON:', responseText);
-        responseData = { message: 'Request processed but server returned non-JSON response' };
+          if (!response.ok) {
+            throw new Error(`Error ${response.status}: ${responseData.error || response.statusText}`);
+          }
+
+          setRequests(prev => prev.filter(req => !(req.id === id && req.type === type)));
+          showNotification('Request deleted successfully');
+
+          setTimeout(fetchRequests, 1000);
+
+        } catch (err) {
+          console.error('Error deleting request:', err);
+          showNotification('Failed to delete request: ' + err.message, 'error');
+        } finally {
+          setDeletingId(null);
+        }
       }
-
-      if (!response.ok) {
-        throw new Error(`Error ${response.status}: ${responseData.error || response.statusText}`);
-      }
-
-      setRequests(prev => prev.filter(req => !(req.id === id && req.type === type)));
-      showNotification('Request deleted successfully');
-
-      setTimeout(fetchRequests, 1000);
-
-    } catch (err) {
-      console.error('Error deleting request:', err);
-      showNotification('Failed to delete request: ' + err.message, 'error');
-    } finally {
-      setDeletingId(null);
-    }
+    });
   };
 
   useEffect(() => {
@@ -419,7 +427,7 @@ const MyRequests = () => {
           <div className="col-md-4 mb-2">
             <small className="text-muted">
               <i className="bi bi-person-circle me-1"></i>
-              <strong>Current User:</strong> yasseramiri12
+              <strong>Current User:</strong> {JSON.parse(localStorage.getItem('user') || '{}').name || 'User'}
             </small>
           </div>
           <div className="col-md-4 mb-2">
@@ -471,6 +479,18 @@ const MyRequests = () => {
           }
         }
       `}</style>
+
+      {/* Custom Modal */}
+      <ConfirmModal
+        isOpen={modal.isOpen}
+        onClose={() => setModal({ ...modal, isOpen: false })}
+        onConfirm={modal.onConfirm}
+        title={modal.title}
+        message={modal.message}
+        type={modal.type}
+        confirmText={modal.confirmText}
+        cancelText={modal.cancelText}
+      />
     </div>
   );
 };

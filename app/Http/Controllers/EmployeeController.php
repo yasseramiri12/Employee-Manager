@@ -190,4 +190,57 @@ class EmployeeController extends Controller
             return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
     }
+
+    /**
+     * Reset employee password (Admin only)
+     */
+    public function resetPassword($id)
+    {
+        try {
+            $employee = Employee::findOrFail($id);
+            
+            // Generate a random temporary password
+            $tempPassword = Str::random(12);
+            
+            // Update employee password and set must_change_password flag
+            $employee->password = bcrypt($tempPassword);
+            $employee->must_change_password = true;
+            $employee->save();
+
+            // Log the activity
+            Activity::create([
+                'user_id' => auth()->id(),
+                'type' => 'reset_password',
+                'description' => 'Reset password for employee: ' . $employee->name,
+                'data' => ['employee_id' => $employee->id],
+            ]);
+
+            // Try to send email with temporary password
+            try {
+                Mail::send('emails.forgot-password', [
+                    'user' => $employee,
+                    'password' => $tempPassword
+                ], function($message) use ($employee) {
+                    $message->to($employee->email)
+                            ->subject('Password Reset - Employee Manager');
+                });
+                $emailSent = true;
+                $message = 'Password reset successfully. Temporary password sent to employee email.';
+            } catch (\Exception $e) {
+                Log::error('Failed to send password reset email: ' . $e->getMessage());
+                $emailSent = false;
+                $message = 'Password reset successfully, but email could not be sent. Temporary password: ' . $tempPassword;
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'email_sent' => $emailSent,
+                'temp_password' => !$emailSent ? $tempPassword : null
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Password reset error:', ['error' => $e->getMessage()]);
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
 }

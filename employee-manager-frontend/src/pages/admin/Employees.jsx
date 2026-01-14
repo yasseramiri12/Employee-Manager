@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { API_ENDPOINTS } from '../../config/api';
+import ConfirmModal from '../../components/ConfirmModal';
 
-function EmployeeList({ onEdit, onDelete, refresh }) {
+function EmployeeList({ onEdit, onDelete, onResetPassword, onShowModal, refresh }) {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -293,9 +294,32 @@ function EmployeeList({ onEdit, onDelete, refresh }) {
                     </button>
                     <button
                       onClick={() => {
-                        if (window.confirm(`Are you sure you want to delete ${emp.name}? This action cannot be undone.`)) {
-                          onDelete(emp.id);
-                        }
+                        onShowModal({
+                          type: 'confirm',
+                          title: 'Reset Password',
+                          message: `Reset password for ${emp.name}?\n\nA temporary password will be sent to ${emp.email}.`,
+                          onConfirm: () => onResetPassword(emp.id, emp.name)
+                        });
+                      }}
+                      className="btn btn-warning btn-sm"
+                      style={{
+                        padding: '4px 12px',
+                        fontSize: 'var(--font-size-sm)'
+                      }}
+                      title="Reset employee password"
+                    >
+                      <i className="bi bi-key me-1"></i>Reset Password
+                    </button>
+                    <button
+                      onClick={() => {
+                        onShowModal({
+                          type: 'confirm',
+                          title: 'Delete Employee',
+                          message: `Are you sure you want to delete ${emp.name}? This action cannot be undone.`,
+                          onConfirm: () => onDelete(emp.id),
+                          confirmText: 'Delete',
+                          cancelText: 'Cancel'
+                        });
                       }}
                       className="btn btn-outline-danger btn-sm"
                       style={{
@@ -328,7 +352,7 @@ function EmployeeList({ onEdit, onDelete, refresh }) {
   );
 }
 
-function EmployeeForm({ employee, onSave, onCancel }) {
+function EmployeeForm({ employee, onSave, onCancel, onShowModal }) {
   const [form, setForm] = useState({
     name: '', email: '', phone: '', position: '', salary: '', hire_date: '', department: '',
     status: 'active', notes: '', profile_picture: null, address: '', city: ''
@@ -386,7 +410,12 @@ function EmployeeForm({ employee, onSave, onCancel }) {
 
   const handleSubmit = () => {
     if (!validateForm()) {
-      alert('Please fill in all required fields correctly.');
+      onShowModal({
+        type: 'error',
+        title: 'Validation Error',
+        message: 'Please fill in all required fields correctly.',
+        onConfirm: () => { }
+      });
       return;
     }
     const formData = new FormData();
@@ -564,6 +593,7 @@ function EmployeeForm({ employee, onSave, onCancel }) {
 export default function HomeAdmin({ hideNavigation = false }) {
   const [editingEmployee, setEditingEmployee] = useState(null);
   const [refresh, setRefresh] = useState(false);
+  const [modal, setModal] = useState({ isOpen: false, type: 'confirm', title: '', message: '', onConfirm: () => { } });
 
   const handleSave = (formData) => {
     let url = editingEmployee && editingEmployee.id
@@ -609,7 +639,13 @@ export default function HomeAdmin({ hideNavigation = false }) {
       })
       .catch(err => {
         console.error('Save error:', err);
-        alert('Error saving employee: ' + err.message);
+        setModal({
+          isOpen: true,
+          type: 'error',
+          title: 'Error Saving Employee',
+          message: err.message,
+          onConfirm: () => { }
+        });
       });
   };
 
@@ -631,7 +667,62 @@ export default function HomeAdmin({ hideNavigation = false }) {
       })
       .catch(err => {
         console.error('Delete error:', err);
-        alert('Error deleting employee: ' + err.message);
+        setModal({
+          isOpen: true,
+          type: 'error',
+          title: 'Error Deleting Employee',
+          message: err.message,
+          onConfirm: () => { }
+        });
+      });
+  };
+
+  const handleResetPassword = (id, name) => {
+    const token = localStorage.getItem('authToken');
+    fetch(`${API_ENDPOINTS.employees}/${id}/reset-password`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      },
+    })
+      .then(async res => {
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || 'Failed to reset password');
+        }
+
+        // Show success message with temp password if email wasn't sent
+        if (data.email_sent) {
+          setModal({
+            isOpen: true,
+            type: 'success',
+            title: 'Password Reset Successfully',
+            message: "A temporary password has been sent to the employee's email.",
+            onConfirm: () => { }
+          });
+        } else {
+          setModal({
+            isOpen: true,
+            type: 'success',
+            title: 'Password Reset Successfully',
+            message: `Email could not be sent. Temporary password:\n${data.temp_password}\n\nPlease provide this to ${name} securely.`,
+            onConfirm: () => { }
+          });
+        }
+
+        setRefresh(prev => !prev);
+      })
+      .catch(err => {
+        console.error('Reset password error:', err);
+        setModal({
+          isOpen: true,
+          type: 'error',
+          title: 'Error Resetting Password',
+          message: err.message,
+          onConfirm: () => { }
+        });
       });
   };
 
@@ -672,10 +763,29 @@ export default function HomeAdmin({ hideNavigation = false }) {
           employee={editingEmployee}
           onSave={handleSave}
           onCancel={() => setEditingEmployee(null)}
+          onShowModal={(modalProps) => setModal({ ...modalProps, isOpen: true })}
         />
       ) : (
-        <EmployeeList onEdit={setEditingEmployee} onDelete={handleDelete} refresh={refresh} />
+        <EmployeeList
+          onEdit={setEditingEmployee}
+          onDelete={handleDelete}
+          onResetPassword={handleResetPassword}
+          onShowModal={(modalProps) => setModal({ ...modalProps, isOpen: true })}
+          refresh={refresh}
+        />
       )}
+
+      {/* Custom Modal */}
+      <ConfirmModal
+        isOpen={modal.isOpen}
+        onClose={() => setModal({ ...modal, isOpen: false })}
+        onConfirm={modal.onConfirm}
+        title={modal.title}
+        message={modal.message}
+        type={modal.type}
+        confirmText={modal.confirmText}
+        cancelText={modal.cancelText}
+      />
     </div>
   );
 }

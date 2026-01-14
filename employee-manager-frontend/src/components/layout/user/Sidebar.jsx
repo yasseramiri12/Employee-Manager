@@ -6,6 +6,7 @@ const menuItems = [
   { id: 'my-requests', label: 'My Requests', path: '/my-requests', icon: 'bi-folder-fill' },
   { id: 'purchase-request', label: 'Purchase Request', path: '/purchase-request', icon: 'bi-cart-fill' },
   { id: 'day-off-request', label: 'Time-Off Request', path: '/day-off-request', icon: 'bi-calendar-check' },
+  { id: 'help', label: 'Help', path: '/help', icon: 'bi-question-circle-fill' },
 ];
 
 function Sidebar({ activeSection, onSectionChange }) {

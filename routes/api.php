@@ -26,6 +26,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Employee routes
     Route::apiResource('employees', EmployeeController::class);
+    Route::post('/employees/{id}/reset-password', [EmployeeController::class, 'resetPassword']);
 
     // Day Off Request routes
     Route::get('/day-off-requests', [DayOffRequestController::class, 'index']);

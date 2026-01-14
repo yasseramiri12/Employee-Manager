@@ -26,6 +26,7 @@ import MyRequests from './pages/user/MyRequests';
 import RequestsManagement from './pages/admin/Requests';
 import Settings from './pages/Settings';
 import Profile from './pages/Profile';
+import Help from './pages/user/Help';
 
 // Get user from localStorage
 function getStoredUser() {
@@ -113,6 +114,7 @@ function AppRoutes() {
             <Route path="/my-requests" element={<MyRequests />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/help" element={<Help />} />
           </Routes>
         </div>
       </main>
