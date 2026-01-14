@@ -1,0 +1,164 @@
+.App {
+  text-align: center;
+}
+
+.App-logo {
+  height: 40vmin;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .App-logo {
+    animation: App-logo-spin infinite 20s linear;
+  }
+}
+
+.App-header {
+  background-color: #282c34;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(10px + 2vmin);
+  color: white;
+}
+
+.App-link {
+  color: #61dafb;
+}
+
+@keyframes App-logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Employee Management System - Tailwind Component Classes */
+
+/* Main layout components */
+.emp-app {
+  @apply min-h-screen bg-gray-100 py-8;
+}
+
+.emp-container {
+  @apply max-w-4xl mx-auto px-4;
+}
+
+.emp-header {
+  @apply mb-8;
+}
+
+.emp-title {
+  @apply text-3xl font-bold text-gray-900 mb-2;
+}
+
+.emp-subtitle {
+  @apply text-gray-600;
+}
+
+/* Card components */
+.emp-card {
+  @apply bg-white rounded-lg shadow-md p-6;
+}
+
+/* Employee list components */
+.emp-list-title {
+  @apply text-2xl font-bold text-gray-800 mb-6;
+}
+
+.emp-list-container {
+  @apply space-y-3;
+}
+
+.emp-item {
+  @apply flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors;
+}
+
+.emp-item-info {
+  @apply flex-1;
+}
+
+.emp-item-name {
+  @apply font-semibold text-gray-800;
+}
+
+.emp-item-email {
+  @apply text-gray-600 text-sm;
+}
+
+.emp-item-position {
+  @apply text-gray-500 text-xs;
+}
+
+.emp-edit-btn {
+  @apply px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium;
+}
+
+.emp-empty-state {
+  @apply text-center py-8 text-gray-500;
+}
+
+/* Form components */
+.emp-form-title {
+  @apply text-2xl font-bold text-gray-800 mb-6;
+}
+
+.emp-form-container {
+  @apply space-y-4;
+}
+
+.emp-form-grid {
+  @apply grid grid-cols-1 md:grid-cols-2 gap-4;
+}
+
+.emp-form-group {
+  @apply block;
+}
+
+.emp-form-group-full {
+  @apply block md:col-span-2;
+}
+
+.emp-form-label {
+  @apply block text-sm font-medium text-gray-700 mb-1;
+}
+
+.emp-form-input {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+}
+
+.emp-form-select {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+}
+
+.emp-form-textarea {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical;
+}
+
+.emp-form-file {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent file:mr-4 file:py-2 file:px-4 file:rounded-l-md file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100;
+}
+
+/* Button components */
+.emp-form-buttons {
+  @apply flex gap-3 pt-4;
+}
+
+.emp-btn-save {
+  @apply px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium;
+}
+
+.emp-btn-cancel {
+  @apply px-6 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition-colors font-medium;
+}
+
+.emp-btn-add {
+  @apply px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium shadow-md;
+}
+
+.emp-add-button-container {
+  @apply mt-6;
+}
