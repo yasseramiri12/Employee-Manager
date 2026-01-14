@@ -1,42 +1,70 @@
-# Employee Manager
+# 🏢 Employee Manager
 
-A modern employee management system built with **Laravel 12** (backend) and **React 19** (frontend). Manage employees, day-off requests, and purchase requests with role-based access control.
+> A modern, robust, and secure Employee Management System built with **Laravel 12** and **React 19**.
 
-## Features
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Laravel](https://img.shields.io/badge/backend-Laravel_12-FF2D20.svg?logo=laravel)
+![React](https://img.shields.io/badge/frontend-React_19-61DAFB.svg?logo=react)
+![Tailwind CSS](https://img.shields.io/badge/styling-Tailwind_CSS-38B2AC.svg?logo=tailwind-css)
 
-- 👥 **Employee Management** - Add, edit, view, and delete employees
-- 📅 **Day-Off Requests** - Submit and manage time-off requests
-- 🛒 **Purchase Requests** - Create and track purchase requests
-- ✅ **Request Approval** - Admin approval/rejection workflow with email notifications
-- 📊 **Dashboard** - Visual overview with charts and statistics
-- 🔐 **Authentication** - Secure login with Laravel Sanctum
-- 📧 **Email Notifications** - Automatic emails for credential and status updates
+---
 
-## Tech Stack
+## 📖 About
 
-| Component | Technology |
-|-----------|------------|
-| Backend | Laravel 12, PHP 8.2+ |
-| Frontend | React 19, Vite |
-| Database | SQLite (default) / MySQL |
-| Auth | Laravel Sanctum |
-| Styling | Bootstrap 5 |
-| Charts | Recharts |
+**Employee Manager** is a full-stack application designed to streamline HR operations. It provides a comprehensive dashboard for managing employee records, processing time-off requests, and handling purchase requisitions with a secure, role-based approval workflow.
 
-## Getting Started
+## ✨ Features
+
+### 👥 User & Employee Management
+- **CRUD Operations**: Complete management of employee profiles.
+- **Role-Based Access**: Granular permissions for Admins and regular Employees.
+- **Authentication**: Secure login and session management powered by **Laravel Sanctum**.
+
+### 📅 Request Management
+- **Day-Off Requests**: Employees can request leave; Admins can approve or reject them.
+- **Purchase Requests**: Streamlined workflow for internal purchase orders.
+- **Status Tracking**: Real-time status updates (Pending, Approved, Rejected).
+
+### 📊 Dashboard & Analytics
+- **Visual Insights**: Interactive charts using **Recharts**.
+- **Statistics**: Quick overview of total employees, pending requests, and more.
+
+### 🔔 Notifications
+- **Email Alerts**: Automated emails for status changes and account updates.
+
+---
+
+## 🛠 Tech Stack
+
+### Backend
+- **Framework**: Laravel 12
+- **Language**: PHP 8.2+
+- **Database**: SQLite (Dev) / MySQL (Prod)
+- **Authentication**: Laravel Sanctum
+
+### Frontend
+- **Framework**: React 19
+- **Build Tool**: Vite
+- **Styling**: Tailwind CSS, Bootstrap 5
+- **HTTP Client**: Axios
+
+---
+
+## 🚀 Getting Started
+
+Follow these steps to set up the project locally.
 
 ### Prerequisites
+- [PHP 8.2+](https://www.php.net/downloads)
+- [Composer](https://getcomposer.org/)
+- [Node.js 18+](https://nodejs.org/)
+- [Git](https://git-scm.com/)
 
-- PHP 8.2 or higher
-- Composer
-- Node.js 18+ and npm
-- SQLite or MySQL
-
-### Installation
+### 1️⃣ Backend Setup
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/yasseramiri12/Employee-Manager.git
    cd employee-manager
    ```
 
@@ -45,92 +73,88 @@ A modern employee management system built with **Laravel 12** (backend) and **Re
    composer install
    ```
 
-3. **Configure environment**
+3. **Configure Environment**
    ```bash
    cp .env.example .env
    php artisan key:generate
    ```
+   *Edit `.env` to configure your database settings.*
 
-4. **Run migrations**
+4. **Run Migrations & Seeders**
    ```bash
-   php artisan migrate
+   php artisan migrate --seed
    ```
 
-5. **Install frontend dependencies**
+5. **Serve the Application**
+   ```bash
+   php artisan serve
+   ```
+   The API will be available at `http://localhost:8000`.
+
+### 2️⃣ Frontend Setup
+
+1. **Navigate to frontend directory**
    ```bash
    cd employee-manager-frontend
-   npm install
-   cp .env.example .env.local
    ```
 
-### Running the Application
+2. **Install Node dependencies**
+   ```bash
+   npm install
+   ```
 
-**Development mode (backend + frontend):**
+3. **Configure Environment**
+   ```bash
+   cp .env.example .env.local
+   ```
+   *Ensure `VITE_API_URL` points to your backend (default: `http://localhost:8000`).*
 
-```bash
-# Terminal 1 - Laravel backend
-php artisan serve
+4. **Start Development Server**
+   ```bash
+   npm run dev
+   ```
+   The application will be accessible at `http://localhost:5173`.
 
-# Terminal 2 - React frontend
-cd employee-manager-frontend
-npm run dev
+---
+
+## 🔌 API Documentation
+
+### Public Endpoints
+| Method | Endpoint               | Description            |
+| :---   | :---                   | :---                   |
+| `POST` | `/api/login`           | Authenticate user      |
+| `POST` | `/api/forgot-password` | Request password reset |
+
+### Protected Endpoints (Bearer Token)
+| Method   | Endpoint                  | Description                   |
+| :---     | :---                      | :---                          |
+| `GET`    | `/api/employees`          | List all employees            |
+| `POST`   | `/api/employees`          | Create a new employee         |
+| `GET`    | `/api/dayoff-requests`    | View leave requests           |
+| `POST`   | `/api/dayoff-requests`    | Submit a leave request        |
+| `PUT`    | `/api/requests/{id}/...`  | Approve/Reject requests       |
+| `GET`    | `/api/dashboard`          | Fetch dashboard statistics    |
+
+---
+
+## 📂 Project Structure
+
+```
+employee-manager/
+├── app/                  # Laravel Application Logic
+├── database/             # Migrations & Seeders
+├── public/               # Static Assets
+├── routes/               # API & Web Routes
+├── tests/                # PHPUnit Tests
+└── employee-manager-frontend/
+    ├── src/
+    │   ├── components/   # Reusable UI Components
+    │   ├── pages/        # Application Views
+    │   ├── config/       # App Configuration
+    │   └── assets/       # Images & Styles
+    └── vite.config.js    # Vite Configuration
 ```
 
-Or use the combined dev script:
-```bash
-composer run dev
-```
+## 📄 License
 
-### Default URLs
-
-- **Backend API**: http://localhost:8000
-- **Frontend**: http://localhost:5173
-
-## API Endpoints
-
-### Public
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/login` | User login |
-| POST | `/api/forgot-password` | Password reset request |
-
-### Authenticated (requires Bearer token)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/employees` | List all employees |
-| POST | `/api/employees` | Create employee |
-| GET | `/api/employees/{id}` | Get employee |
-| PUT | `/api/employees/{id}` | Update employee |
-| DELETE | `/api/employees/{id}` | Delete employee |
-| GET | `/api/dayoff-requests` | List day-off requests |
-| POST | `/api/dayoff-requests` | Create day-off request |
-| PUT | `/api/day-off-requests/{id}/approve` | Approve request |
-| PUT | `/api/day-off-requests/{id}/reject` | Reject request |
-| GET | `/api/purchase-requests` | List purchase requests |
-| POST | `/api/purchase-requests` | Create purchase request |
-| GET | `/api/dashboard` | Get dashboard data |
-
-## Environment Variables
-
-### Backend (.env)
-| Variable | Description |
-|----------|-------------|
-| `DB_CONNECTION` | Database driver (sqlite, mysql) |
-| `MAIL_MAILER` | Email driver (smtp, log) |
-| `MAIL_FROM_ADDRESS` | Sender email address |
-
-### Frontend (.env.local)
-| Variable | Description |
-|----------|-------------|
-| `VITE_API_URL` | Backend API URL |
-
-## Testing
-
-```bash
-# Run PHPUnit tests
-php artisan test
-```
-
-## License
-
-MIT License
+This project is licensed under the [MIT License](LICENSE).
